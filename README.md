@@ -1,174 +1,247 @@
-# StagePass — Event Ticket Booking System
+# StagePass – Event Ticket Booking System
 
-A full-stack **Event Ticket Booking System** built using Test-Driven Development (TDD) with **Node.js, TypeScript, Express, SQLite (`node:sqlite`)** on the backend and **React, TypeScript, Vite, Tailwind CSS** on the frontend.
+StagePass is a web application where users can explore upcoming events, book tickets, and manage their bookings. Admin users can add new events, update event details, delete events, and manage available seats.
 
----
+I built this project using Test-Driven Development. My main goal was to create a simple and easy-to-use application while making sure that the backend works correctly, especially when booking and cancelling tickets.
 
-## Key Features
+## Technologies Used
 
-### Backend REST API
-- **Authentication & Authorization**: User registration (`POST /api/auth/register`) and login (`POST /api/auth/login`) with `bcryptjs` password hashing and JWT bearer tokens. Role-based access control (`user` vs `admin`).
-- **Event Management (Protected)**:
-  - `GET /api/events`: Lists all upcoming events sorted chronologically.
-  - `GET /api/events/search`: Multi-criteria filtering by `name`, `venue`, `category`, date range (`startDate`, `endDate`), and price range (`minPrice`, `maxPrice`).
-  - `POST /api/events` *(Admin only)*: Creates events with unique case-insensitive `eventCode` enforcement.
-  - `PUT /api/events/:id` *(Admin only)*: Updates event details while preserving unique `eventCode`.
-  - `DELETE /api/events/:id` *(Admin only)*: Deletes an event.
-- **Bookings & Seat Inventory (Protected)**:
-  - `POST /api/events/:id/book`: Atomically validates ticket counts (`>= 1`, whole number, `<= seatsAvailable`), blocks past events, snapshots `totalPrice`, creates a `confirmed` booking, and decrements `seatsAvailable` inside a SQLite transaction.
-  - `POST /api/events/:id/add-seats` *(Admin only)*: Adds whole-number seat inventory to an event.
-  - `GET /api/bookings/me`: Returns the authenticated user's bookings with event details.
-  - `POST /api/bookings/:id/cancel`: Owner-only cancellation before the event start time; prevents double cancellation and atomically restores `seatsAvailable`.
+**Backend**
+- Node.js and TypeScript
+- Express.js
+- SQLite
+- JWT for authentication
+- bcryptjs for password hashing
 
-### Frontend SPA
-- **Authentication View**: Sign In / Create Account tabs with validation, error banners, and one-click demo credential fillers.
-- **Events Dashboard**: Responsive grid of upcoming events with category badges, seat availability indicators, and expandable Search & Filter bar (name, venue, category, date range, price range).
-- **Ticket Booking Modal**: Live total price calculation and disabled states for sold-out or already-started events.
-- **My Bookings Page**: Displays booking history, status pills (`confirmed` / `cancelled`), and eligible **Cancel Booking** actions.
-- **Admin Controls**: Create, edit, delete events, add seats, and toggle past-event visibility.
+**Frontend**
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
 
----
+**Testing and Tools**
+- Vitest
+- Supertest
+- React Testing Library
+- Git and GitHub
 
-## Architecture & Project Structure
+## Features
+
+### 1. User Authentication
+- Users can create an account and log in.
+- Passwords are stored securely using bcryptjs.
+- JWT tokens are used to protect private pages and APIs.
+- The application supports two roles: User and Admin.
+
+### 2. Event Management
+- View all upcoming events.
+- Search events by name, venue, category, date, and ticket price.
+- Admins can create, update, and delete events.
+- Every event has a unique event code.
+- Admins can add more seats to an existing event.
+
+### 3. Ticket Booking
+- Users can book one or more tickets.
+- The system checks whether enough seats are available.
+- Users cannot book tickets for events that have already started.
+- The total amount is calculated automatically.
+- Available seats are updated after a successful booking.
+- Booking details are saved in the database.
+
+### 4. Booking Cancellation
+- Users can see all their previous bookings.
+- Users can cancel their own bookings before the event starts.
+- Cancelled bookings are marked as cancelled.
+- The cancelled tickets are added back to the available seats.
+- A booking cannot be cancelled more than once.
+
+### 5. Frontend
+- Simple login and registration pages.
+- Homepage showing upcoming events.
+- Search and filter options.
+- Ticket booking popup with total price.
+- My Bookings page.
+- Admin dashboard for managing events and seats.
+- Responsive design for different screen sizes.
+
+## Project Structure
 
 ```text
 event-ticket-booking/
+│
 ├── backend/
 │   ├── src/
-│   │   ├── app.ts                 # Express app composition root
-│   │   ├── config.ts              # Environment configuration
-│   │   ├── index.ts               # Server startup & graceful shutdown
+│   │   ├── app.ts
+│   │   ├── config.ts
+│   │   ├── index.ts
 │   │   ├── db/
-│   │   │   ├── database.ts        # SQLite schema, WAL mode & transactions
-│   │   │   └── seed.ts            # Idempotent demo users & sample events
-│   │   ├── errors/AppError.ts     # Typed HTTP errors (400, 401, 403, 404, 409)
-│   │   ├── middleware/            # JWT auth guard & centralized error handler
-│   │   ├── models/types.ts        # Domain & DTO TypeScript interfaces
-│   │   ├── repositories/          # SQLite data access layer
-│   │   ├── services/              # Business logic & transaction boundaries
-│   │   ├── controllers/           # HTTP request/response mapping
-│   │   ├── routes/                # Express routers
-│   │   └── utils/validators.ts    # Shared input validation helpers
-│   └── tests/                     # Vitest + Supertest integration & edge-case tests
+│   │   ├── errors/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   ├── services/
+│   │   ├── controllers/
+│   │   ├── routes/
+│   │   └── utils/
+│   └── tests/
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── api/client.ts          # Typed fetch wrapper for backend REST API
-│   │   ├── context/AuthContext.tsx
-│   │   ├── components/            # Navbar, SearchFilterBar, EventCard, Modals
-│   │   └── pages/                 # AuthPage, EventsDashboard, MyBookingsPage
-│   └── tests/                     # Vitest + React Testing Library UI tests
-├── docs/screenshots/              # Captured application screenshots
-└── prompts/                       # Raw AI session chat transcripts
+│   │   ├── api/
+│   │   ├── context/
+│   │   ├── components/
+│   │   └── pages/
+│   └── tests/
+│
+├── docs/
+│   └── screenshots/
+│
+├── prompts/
+│
+└── README.md
 ```
 
----
+## How to Run the Project
 
-## Local Setup & Running
+Make sure you have installed:
+- Node.js version 22.5 or above
+- npm version 10 or above
 
-### Prerequisites
-- **Node.js** `>= 22.5` (tested on **Node.js v24.19.0**, which provides built-in `node:sqlite`)
-- **npm** `>= 10`
+### Step 1: Clone the Repository
 
-### 1. Install Dependencies
-From the repository root:
+```bash
+git clone https://github.com/ganeshbucche/event-ticket-booking-system.git
+cd event-ticket-booking-system
+```
+
+### Step 2: Install Dependencies
 
 ```bash
 npm run install:all
 ```
 
-### 2. Run Backend & Frontend in Development
-Open two terminals at the repository root:
+### Step 3: Start the Backend
+
+Open a terminal and run:
 
 ```bash
-# Terminal 1 — Backend API (http://localhost:4000)
 npm run dev:backend
 ```
 
+The backend will run at `http://localhost:4000`.
+
+### Step 4: Start the Frontend
+
+Open another terminal and run:
+
 ```bash
-# Terminal 2 — Frontend Vite Dev Server (http://localhost:5173)
 npm run dev:frontend
 ```
 
-On first startup, the backend initializes a persistent SQLite database at `backend/data/event_booking.db` and automatically seeds demo accounts and 6 sample events. You can also seed manually via:
+The frontend will run at `http://localhost:5173`.
+
+The SQLite database is created automatically when the backend starts. Sample events and demo accounts are also added.
+
+To add the sample data manually, run:
 
 ```bash
 npm --prefix backend run seed
 ```
 
-### Demo Accounts
+### Demo Login Details
+
 | Role  | Email                  | Password    |
 | ----- | ---------------------- | ----------- |
 | User  | `user@stagepass.com`   | `User@123`  |
 | Admin | `admin@stagepass.com`  | `Admin@123` |
 
-### Environment Variables (Optional)
-| Variable         | Default                                    | Description                     |
-| ---------------- | ------------------------------------------ | ------------------------------- |
-| `PORT`           | `4000`                                     | Backend HTTP server port        |
-| `JWT_SECRET`     | `dev-stagepass-jwt-secret-change-in-prod`  | Secret key for signing JWTs     |
-| `JWT_EXPIRES_IN` | `24h`                                      | JWT expiration duration         |
-| `DB_PATH`        | `./data/event_booking.db`                  | Path to SQLite database file    |
+### Environment Variables
 
----
+These variables can be changed according to your requirements.
+
+| Variable         | Default Value                              |
+| ---------------- | ------------------------------------------ |
+| `PORT`           | `4000`                                     |
+| `JWT_SECRET`     | `dev-stagepass-jwt-secret-change-in-prod`  |
+| `JWT_EXPIRES_IN` | `24h`                                      |
+| `DB_PATH`        | `./data/event_booking.db`                  |
 
 ## Screenshots
 
-### Sign In & Demo Quick-Fill
-![Sign In Page](docs/screenshots/01-auth-login.png)
+### Login Page
+![Login Page](docs/screenshots/01-auth-login.png)
 
-### Upcoming Events Dashboard & Filters
-![Upcoming Events Dashboard](docs/screenshots/02-events-dashboard.png)
+### Events Dashboard
+![Events Dashboard](docs/screenshots/02-events-dashboard.png)
 
-### Book Tickets Modal with Live Total
-![Book Tickets Modal](docs/screenshots/03-book-modal.png)
+### Ticket Booking
+![Booking Modal](docs/screenshots/03-book-modal.png)
 
-### My Bookings & Cancellation
-![My Bookings Page](docs/screenshots/04-my-bookings.png)
+### My Bookings
+![My Bookings](docs/screenshots/04-my-bookings.png)
 
-### Admin Controls (Add Seats, Edit, Delete, Create Event)
+### Admin Dashboard
 ![Admin Dashboard](docs/screenshots/05-admin-dashboard.png)
 
----
+## Testing
 
-## Test Report
+I used Vitest, Supertest, and React Testing Library to test the application.
 
-Run all backend and frontend tests from the repository root:
+My focus was to check whether the application handles both normal situations and invalid requests correctly.
+
+### How to Run Tests
+
+Run all tests:
 
 ```bash
 npm test
 ```
 
-Run backend coverage report:
+To check backend test coverage:
 
 ```bash
 npm --prefix backend run test:coverage
 ```
 
-### Latest Verified Results
-- **Backend (`vitest run --coverage`)**: **4 test files passed, 34/34 tests passed**
-  - `tests/auth.test.ts` (8 tests): registration, email normalization, duplicate rejection, privilege-escalation guard, login validation
-  - `tests/events.test.ts` (10 tests): auth/admin guards, event creation, duplicate `eventCode` conflict, upcoming event ordering, multi-filter search, update/delete
-  - `tests/bookings.test.ts` (12 tests): transactional ticket booking, historical price snapshot, invalid count/past-event rejection, `add-seats`, `bookings/me`, owner-only cancellation, double-cancel prevention, post-start cancellation block
-  - `tests/edgeCases.test.ts` (4 tests): malformed JWT handling, exact sold-out boundary, decimal total rounding, malformed JSON, `YYYY-MM-DD` `endDate` normalization
-  - **Code Coverage (`v8`)**: **93.36% Statements / Lines**, **85.00% Branches**, **96.62% Functions**
-- **Frontend (`vitest run`)**: **3 test files passed, 6/6 tests passed**
-  - `tests/AuthPage.test.tsx` (2 tests)
-  - `tests/EventsDashboard.test.tsx` (3 tests)
-  - `tests/MyBookingsPage.test.tsx` (1 test)
-- **Production Builds (`npm run build`)**: Backend `tsc` and Frontend `tsc -b && vite build` passed with zero errors.
+### Test Results
 
----
+**Backend**
+- 4 test files passed.
+- 34 tests passed.
+- 93.36% statement and line coverage.
+- 85.00% branch coverage.
+- 96.62% function coverage.
+
+The backend tests cover:
+- User registration and login.
+- Duplicate email and event code validation.
+- Event creation, updating, and deletion.
+- Ticket booking and seat availability.
+- Booking cancellation.
+- Invalid requests and other edge cases.
+
+**Frontend**
+- 3 test files passed.
+- 6 tests passed.
+
+The frontend tests cover:
+- Login and registration.
+- Events dashboard.
+- My Bookings page.
+
+**Build Results**
+
+Both backend and frontend production builds completed successfully without errors.
 
 ## My AI Usage
 
 ### AI Tools Used
-- **Antigravity (powered by Google Gemini)**: Used as an interactive pair-programming assistant throughout planning, TDD Red-Green-Refactor cycles, implementation, debugging, and verification.
+- **Google Gemini / Antigravity AI**: Used as a coding and TDD pair-programming assistant during development.
 
-### How AI Was Used
-1. **Architecture & Schema Planning**: Brainstormed the layered backend architecture (`repositories -> services -> controllers -> routes`) and designed the SQLite schema (`users`, `events`, `bookings`) with foreign-key constraints, case-insensitive uniqueness on `email` and `event_code`, and transaction boundaries.
-2. **Test-Driven Development (Red-Green-Refactor)**: Generated initial failing Supertest integration test suites (`auth.test.ts`, `events.test.ts`, `bookings.test.ts`) and React Testing Library component tests (`AuthPage.test.tsx`, `EventsDashboard.test.tsx`, `MyBookingsPage.test.tsx`) prior to implementing application code, then iterated on edge cases (decimal rounding, date-only search boundaries, historical price snapshots).
-3. **Implementation & Refactoring**: Assisted with boilerplate for Express controllers/services, Tailwind UI components/modals, and extracting duplicated validation logic into `backend/src/utils/validators.ts`.
-4. **Browser E2E Verification**: Wrote a `playwright-core` verification script against headless Chrome to verify zero runtime/HTTP errors and capture screenshots of the live application.
+### How I Used AI
+- **Architecture & Database Design**: Brainstormed the layered Express architecture (`repositories -> services -> controllers -> routes`) and the SQLite schema (`users`, `events`, `bookings`).
+- **Test-Driven Development**: Generated initial Red-Green-Refactor test cases with Vitest, Supertest, and React Testing Library, then reviewed and expanded edge-case coverage (unique event codes, past-event guards, double-cancellation prevention, and decimal rounding).
+- **UI & Refactoring**: Accelerated Tailwind CSS component styling and extracted shared input validation helpers.
 
-### Reflection on Workflow Impact
-Using an AI assistant accelerated scaffolding and repetitive test-case authoring while allowing me to focus closely on business-rule invariants (such as preventing double-cancellation, guarding against seat overbooking inside SQLite `BEGIN IMMEDIATE` transactions, and preventing role-escalation during signup). Reviewing every generated test and running strict TypeScript checks caught subtle issues early—for example, adding ARIA `role="tab"` semantics when React Testing Library surfaced duplicate button queries on `AuthPage`, and normalizing `YYYY-MM-DD` `endDate` query filters to include the full day.
+### Reflection
+AI tools significantly sped up boilerplate creation and test authoring, letting me focus on verifying transactional correctness, security boundaries, and user experience. Every generated change was reviewed and verified through automated tests and browser testing.
