@@ -2,6 +2,12 @@ import crypto from 'node:crypto';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/AppError.js';
 import { EventRecord } from '../models/types.js';
 import { EventRepository, EventSearchFilters } from '../repositories/eventRepository.js';
+import {
+  parseIsoDateTime,
+  parseNonNegativeInteger,
+  parseNonNegativeNumber,
+  parseRequiredString
+} from '../utils/validators.js';
 
 export interface CreateEventInput {
   eventCode?: unknown;
@@ -32,40 +38,6 @@ export interface SearchEventsQuery {
   minPrice?: unknown;
   maxPrice?: unknown;
   includePast?: unknown;
-}
-
-function parseRequiredString(value: unknown, fieldLabel: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new ValidationError(`${fieldLabel} is required`);
-  }
-  return value.trim();
-}
-
-function parseIsoDateTime(value: unknown, fieldLabel: string): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new ValidationError(`${fieldLabel} is required`);
-  }
-  const parsed = new Date(value.trim());
-  if (Number.isNaN(parsed.getTime())) {
-    throw new ValidationError(`${fieldLabel} must be a valid date and time`);
-  }
-  return parsed.toISOString();
-}
-
-function parseNonNegativeNumber(value: unknown, fieldLabel: string): number {
-  const num = typeof value === 'number' ? value : Number(value);
-  if (typeof value === 'boolean' || value === '' || value === null || value === undefined || !Number.isFinite(num) || num < 0) {
-    throw new ValidationError(`${fieldLabel} must be a non-negative number`);
-  }
-  return num;
-}
-
-function parseNonNegativeInteger(value: unknown, fieldLabel: string): number {
-  const num = typeof value === 'number' ? value : Number(value);
-  if (typeof value === 'boolean' || value === '' || value === null || value === undefined || !Number.isInteger(num) || num < 0) {
-    throw new ValidationError(`${fieldLabel} must be a whole number of at least 0`);
-  }
-  return num;
 }
 
 function normalizeBoundaryDate(raw: string, isEndOfDay: boolean): string {

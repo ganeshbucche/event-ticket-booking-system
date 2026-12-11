@@ -9,13 +9,7 @@ import {
 import { BookingRecord, BookingWithEvent, EventRecord } from '../models/types.js';
 import { BookingRepository } from '../repositories/bookingRepository.js';
 import { EventRepository } from '../repositories/eventRepository.js';
-
-function parsePositiveInteger(value: unknown, fieldLabel: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
-    throw new ValidationError(`${fieldLabel} must be a whole number of at least 1`);
-  }
-  return value;
-}
+import { parseStrictPositiveInteger } from '../utils/validators.js';
 
 export class BookingService {
   constructor(
@@ -25,7 +19,7 @@ export class BookingService {
   ) {}
 
   bookTickets(userId: string, eventId: string, ticketsInput: unknown): BookingRecord {
-    const tickets = parsePositiveInteger(ticketsInput, 'Number of tickets');
+    const tickets = parseStrictPositiveInteger(ticketsInput, 'Number of tickets');
 
     return this.db.transaction(() => {
       const event = this.eventRepository.findById(eventId);
@@ -63,7 +57,7 @@ export class BookingService {
   }
 
   addSeats(eventId: string, seatsInput: unknown): EventRecord {
-    const seats = parsePositiveInteger(seatsInput, 'Seats to add');
+    const seats = parseStrictPositiveInteger(seatsInput, 'Seats to add');
 
     return this.db.transaction(() => {
       const event = this.eventRepository.findById(eventId);
